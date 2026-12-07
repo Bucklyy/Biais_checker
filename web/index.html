@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#192843">
+  <title>Biais Checker — Atelier de relecture</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="cases.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell topbar">
+      <div class="brand"><span class="brand-icon" aria-hidden="true"></span>Biais Checker</div>
+      <nav class="navigation" aria-label="Sections">
+        <button type="button" id="nav-analysis" aria-current="page">Analyse de cas</button>
+        <button type="button" id="nav-journal">Shadowing</button>
+      </nav>
+      <span class="prototype">Prototype · Cas fictifs</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="analysis-view" aria-labelledby="analysis-title">
+      <header class="hero">
+        <div>
+          <h1 id="analysis-title">Relire le raisonnement clinique</h1>
+          <p>Suivez une consultation fictive et reliez chaque signal d’ancrage ou de confirmation aux événements observés.</p>
+        </div>
+        <div class="hero-graphic" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </header>
+
+      <section class="case-picker" aria-labelledby="cases-heading">
+        <h2 id="cases-heading">Cas fictifs</h2>
+        <div id="case-list" class="case-list"></div>
+      </section>
+
+      <div class="workspace">
+        <section class="panel timeline-panel" aria-labelledby="case-title">
+          <header class="panel-header">
+            <p class="section-label">Chronologie</p>
+            <h2 id="case-title"></h2>
+            <p id="case-summary" class="subtle"></p>
+          </header>
+          <ol id="timeline" class="timeline"></ol>
+        </section>
+
+        <section class="panel results-panel" aria-labelledby="results-title">
+          <header class="panel-header results-header">
+            <h2 id="results-title">Relecture du cas</h2>
+            <fieldset class="mode-picker">
+              <legend class="sr-only">Source de la relecture</legend>
+              <label><input type="radio" name="mode" value="demo" checked><span>Exemple préparé</span></label>
+              <label><input type="radio" name="mode" value="ollama"><span>IA locale</span></label>
+            </fieldset>
+          </header>
+          <div id="analysis-actions" class="analysis-actions" hidden>
+            <p id="local-help" class="subtle"></p>
+            <button type="button" id="run-analysis" class="button primary">Lancer l’analyse</button>
+          </div>
+          <p id="analysis-status" class="analysis-status" role="status"></p>
+          <div id="results" class="results" aria-busy="false"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="journal-view" aria-labelledby="journal-title" hidden>
+      <header class="hero journal-hero">
+        <div>
+          <h1 id="journal-title">Journal de shadowing</h1>
+          <p>Pendant une consultation jouée, relevez les informations au moment où elles deviennent disponibles.</p>
+        </div>
+      </header>
+
+      <div class="workspace journal-workspace">
+        <section class="panel" aria-labelledby="journal-form-title">
+          <header class="panel-header">
+            <h2 id="journal-form-title">Relevé d’observation</h2>
+            <p class="subtle">Saisissez uniquement des informations inventées pour la simulation.</p>
+          </header>
+          <form id="journal-form" class="journal-form">
+            <label class="form-field">Titre de la simulation
+              <input id="journal-name" type="text" maxlength="100" placeholder="Consultation simulée" required>
+            </label>
+            <div id="journal-events" class="journal-events"></div>
+            <button type="button" id="add-event" class="button secondary add-event">Ajouter un événement</button>
+            <p id="journal-status" class="analysis-status" role="status"></p>
+            <div class="journal-actions">
+              <button type="submit" class="button primary">Ouvrir dans l’analyse</button>
+              <button type="button" id="export-journal" class="button secondary">Exporter le relevé JSON</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="panel method-panel" aria-labelledby="method-title">
+          <header class="panel-header"><h2 id="method-title">Pendant la simulation</h2></header>
+          <ol class="method-list">
+            <li><strong>Noter l’hypothèse initiale.</strong><span>Indiquez quand elle est formulée et sur quels éléments elle s’appuie.</span></li>
+            <li><strong>Documenter les décisions.</strong><span>Pour un examen, relevez son objectif et ce que le résultat pourrait changer.</span></li>
+            <li><strong>Suivre la réévaluation.</strong><span>Notez comment les éléments nouveaux sont pris en compte et ce qui reste incertain.</span></li>
+            <li><strong>Débriefer après la scène.</strong><span>Notez à part les explications données après coup, en les identifiant comme telles.</span></li>
+          </ol>
+          <p class="method-note">Le relevé est conservé dans cet onglet. Exportez-le avant de fermer la page.</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell footer">Atelier de simulation · Résultats à discuter avec un clinicien</footer>
+
+  <template id="journal-event-template">
+    <fieldset class="journal-event">
+      <legend></legend>
+      <div class="form-grid">
+        <label class="form-field">Heure
+          <input type="time" data-field="time" required>
+        </label>
+        <label class="form-field">Type d’événement
+          <select data-field="kind" required>
+            <option value="observation">Observation</option>
+            <option value="hypothese">Hypothèse</option>
+            <option value="decision">Décision</option>
+            <option value="resultat">Résultat</option>
+            <option value="relecture">Réévaluation</option>
+          </select>
+        </label>
+      </div>
+      <label class="form-field">Ce qui est dit ou observé
+        <textarea data-field="text" rows="2" maxlength="500" required></textarea>
+      </label>
+      <button type="button" class="remove-event">Retirer cet événement</button>
+    </fieldset>
+  </template>
+</body>
+</html>
